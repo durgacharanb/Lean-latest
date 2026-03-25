@@ -179,7 +179,7 @@ namespace QuantConnect.Securities
         /// </summary>
         public virtual decimal UnleveredHoldingsCost
         {
-            get { return HoldingsCost/Leverage; }
+            get { return HoldingsCost / Leverage; }
         }
 
         /// <summary>
@@ -358,7 +358,7 @@ namespace QuantConnect.Securities
             get
             {
                 if (AbsoluteHoldingsCost == 0) return 0m;
-                return UnrealizedProfit/AbsoluteHoldingsCost;
+                return UnrealizedProfit / AbsoluteHoldingsCost;
             }
         }
 
@@ -420,7 +420,7 @@ namespace QuantConnect.Securities
         /// </summary>
         public virtual void SetHoldings(decimal averagePrice, int quantity)
         {
-            SetHoldings(averagePrice, (decimal) quantity);
+            SetHoldings(averagePrice, (decimal)quantity);
         }
 
         /// <summary>
@@ -494,8 +494,13 @@ namespace QuantConnect.Securities
                 feesInAccountCurrency = _currencyConverter.ConvertToAccountCurrency(liquidationFees).Amount;
             }
 
-            // if we are long, we would need to sell against the bid
-            var price = IsLong ? _security.BidPrice : _security.AskPrice;
+            // Outside market hours, bid/ask spreads are unreliable so price stays 0 and falls back to last trade price. Futures are excluded since they support extended hours trading.
+            var price = 0m;
+            if (_security.Type == SecurityType.Future || _security.Exchange.ExchangeOpen)
+            {
+                // if we are long, we would need to sell against the bid
+                price = IsLong ? _security.BidPrice : _security.AskPrice;
+            }
             if (price == 0)
             {
                 // Bid/Ask prices can both be equal to 0. This usually happens when we request our holdings from
