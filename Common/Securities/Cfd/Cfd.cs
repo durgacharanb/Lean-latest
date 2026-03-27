@@ -27,6 +27,8 @@ namespace QuantConnect.Securities.Cfd
     /// <seealso cref="Security"/>
     public class Cfd : Security
     {
+        private readonly ContractSymbolProperties _symbolProperties;
+
         /// <summary>
         /// Constructor for the CFD security
         /// </summary>
@@ -45,7 +47,7 @@ namespace QuantConnect.Securities.Cfd
             IRegisteredSecurityDataTypesProvider registeredTypes)
             : base(config,
                 quoteCurrency,
-                symbolProperties,
+                new ContractSymbolProperties(symbolProperties),
                 new CfdExchange(exchangeHours),
                 new CfdCache(),
                 new SecurityPortfolioModel(),
@@ -63,6 +65,7 @@ namespace QuantConnect.Securities.Cfd
                 )
         {
             Holdings = new CfdHolding(this, currencyConverter);
+            _symbolProperties = (ContractSymbolProperties)SymbolProperties;
         }
 
         /// <summary>
@@ -85,7 +88,7 @@ namespace QuantConnect.Securities.Cfd
             SecurityCache securityCache)
             : base(symbol,
                 quoteCurrency,
-                symbolProperties,
+                new ContractSymbolProperties(symbolProperties),
                 new CfdExchange(exchangeHours),
                 securityCache,
                 new SecurityPortfolioModel(),
@@ -103,14 +106,16 @@ namespace QuantConnect.Securities.Cfd
                 )
         {
             Holdings = new CfdHolding(this, currencyConverter);
+            _symbolProperties = (ContractSymbolProperties)SymbolProperties;
         }
 
         /// <summary>
-        /// Gets the contract multiplier for this CFD security
+        /// Gets or sets the contract multiplier for this CFD security
         /// </summary>
         public decimal ContractMultiplier
         {
-            get { return SymbolProperties.ContractMultiplier; }
+            get { return _symbolProperties.ContractMultiplier; }
+            set { _symbolProperties.SetContractMultiplier(value); }
         }
 
         /// <summary>
